@@ -1,0 +1,8 @@
+out/
+backup/
+__pycache__/
+*.pyc
+.DS_Store
+inputs/*.tar.md5
+inputs/*.img
+uefivarstore_now.img

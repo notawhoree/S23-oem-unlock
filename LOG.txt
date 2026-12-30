@@ -1,0 +1,124 @@
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % cd /Users/Notawhoree/Desktop/oem_unlock_s23_test
+cp /Users/Notawhoree/Documents/diff/cxga/BL_S918BXXS6CXGA_S918BXXS6CXGA_MQB83449057_REV00_user_low_ship_MULTI_CERT.tar.md5 inputs/
+cp /Users/Notawhoree/Documents/diff/BL_S918BXXS8DYI3_S918BXXS8DYI3_MQB100733179_REV00_user_low_ship_MULTI_CERT.tar.md5 inputs/
+cp /Users/Notawhoree/Documents/diff/uefivarstore_now.img inputs/uefivarstore.img
+shasum -a 256 inputs/uefivarstore.img
+b3c434fb5470fe13811317eca3b961d3f30d04b12cf57f8d50964a85e7cf96df  inputs/uefivarstore.img
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % python3 build.py
+BL CXGA: /Users/Notawhoree/Desktop/oem_unlock_s23_test/inputs/BL_S918BXXS6CXGA_S918BXXS6CXGA_MQB83449057_REV00_user_low_ship_MULTI_CERT.tar.md5
+BL DYI3: /Users/Notawhoree/Desktop/oem_unlock_s23_test/inputs/BL_S918BXXS8DYI3_S918BXXS8DYI3_MQB100733179_REV00_user_low_ship_MULTI_CERT.tar.md5
+
+OK uefi_cxga_5m.img  5242880  9f6c67fc14e2843a19bee9e46d8a2ec6e0414e871c369c16f18249a7e3b6394b
+OK toolsfv_unlock.bin  602112  8126b0272155e1dfce3adf27ea2da0cb1a9fd7da9fe585f4211222f3abc894e4
+OK toolsfv_unlock_full.bin  831488  aef3ee9c84a6ff6d17117c8ab926847dd7a9e2cafa4518b56beff9f907c2e0af
+OK uefivarstore_linuxloader.img  524288  10225d48e0c236d275cf709c4b77cee90d7323f130caeea3c1636a7d304e1677
+
+Done. Files are in out/
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % adb devices
+adb shell "su -c 'id'"
+adb shell getprop ro.boot.bootloader
+adb shell getprop ro.boot.flash.locked
+adb shell getprop ro.boot.vbmeta.device_state
+List of devices attached
+XXXXXXXXXXXX	device
+
+uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0
+S918BXXSAFZF5
+1
+locked
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % bash unlock.sh prepare
+bootloader=S918BXXSAFZF5 locked=1 devstate=locked vbs=green
+== backup partitions ==
+  uefi
+  toolsfv
+  uefivarstore
+  persistent
+  devinfo
+  misc
+  param
+  abl
+== write uefi + toolsfv + uefivarstore ==
+/Users/Notawhoree/Desktop/oem_unlock_s23_test/out/uefi_cxga_...le pushed, 0 skipped. 104.5 MB/s (5242880 bytes in 0.048s)
+1280+0 records in
+1280+0 records out
+5242880 bytes (5.0 M) copied, 0.035 s, 143 M/s
+/Users/Notawhoree/Desktop/oem_unlock_s23_test/out/toolsfv_un...ile pushed, 0 skipped. 854.0 MB/s (602112 bytes in 0.001s)
+147+0 records in
+147+0 records out
+602112 bytes (588 K) copied, 0.010 s, 57 M/s
+PASS: toolsfv written (147 blocks), tail preserved
+/Users/Notawhoree/Desktop/oem_unlock_s23_test/out/uefivarsto...le pushed, 0 skipped. 1679.3 MB/s (524288 bytes in 0.000s)
+128+0 records in
+128+0 records out
+524288 bytes (512 K) copied, 0.007 s, 71 M/s
+== Kparam = DMID ==
+Kparam before: b'DLOW'
+/var/folders/.../T/unlock.i...1 file pushed, 0 skipped. 47.5 MB/s (4096 bytes in 0.000s)
+1+0 records in
+1+0 records out
+4096 bytes (4.0 K) copied, 0.003 s, 1.3 M/s
+== persist.sqt.activated = true ==
+PASS: prepare written
+Rebooting with user_quefi_quest. After Android boots, run: bash unlock.sh unlock
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % adb shell getprop ro.bootloader
+S918BXXS8DYI3
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % cd /Users/Notawhoree/Desktop/oem_unlock_s23_test
+adb devices
+adb shell "su -c 'id'"
+adb shell getprop ro.boot.bootloader
+adb shell getprop ro.boot.flash.locked
+adb shell getprop ro.boot.vbmeta.device_state
+adb shell getprop persist.sqt.activated
+List of devices attached
+XXXXXXXXXXXX	device
+
+uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0
+S918BXXS8DYI3
+1
+locked
+
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % bash unlock.sh unlock
+bootloader=S918BXXS8DYI3 locked=1 devstate=locked
+== toolsfv with driver, without Odin ==
+/Users/Notawhoree/Desktop/oem_unlock_s23_test/out/toolsfv_un...ile pushed, 0 skipped. 860.6 MB/s (602112 bytes in 0.001s)
+147+0 records in
+147+0 records out
+602112 bytes (588 K) copied, 0.008 s, 72 M/s
+PASS: toolsfv written (147 blocks), tail preserved
+== verify Kparam and persist.sqt ==
+PASS: Kparam = DMID
+== quest_param latch ==
+saved /Users/Notawhoree/Desktop/oem_unlock_s23_test/backup/param_before_latch.img and /Users/Notawhoree/Desktop/oem_unlock_s23_test/backup/logfs_before_latch.img
+param changed blocks: [2048]
+logfs changed blocks: [264]
+/var/folders/.../T/unlock.XXXXXX/param_blk2048.bin: 1 file pushed, 0 skipped. 37.3 MB/s (4096 bytes in 0.000s)
+1+0 records in
+1+0 records out
+4096 bytes (4.0 K) copied, 0.004 s, 0.9 M/s
+/var/folders/.../T/unlock.XXXXXX/logfs_blk264.bin: 1 file pushed, 0 skipped. 37.5 MB/s (4096 bytes in 0.000s)
+1+0 records in
+1+0 records out
+4096 bytes (4.0 K) copied, 0.003 s, 1.3 M/s
+PASS: latch written
+
+Rebooting to Android. Open Settings -> Developer options and enable
+OEM unlocking. The option appears there.
+
+Then do the standard Device Unlock Mode steps used before One UI 8:
+power off, hold Vol Up + Vol Down while connecting USB, then confirm
+the unlock on screen.
+
+After the setup wizard the phone is unlocked. To restore full toolsfv with
+Odin later, enable USB debugging, get root and run:
+  bash unlock.sh with-odin
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test % adb shell getprop ro.boot.flash.locked
+adb shell getprop ro.boot.vbmeta.device_state
+adb shell getprop ro.boot.verifiedbootstate
+adb shell getprop ro.boot.ulcnt
+adb shell getprop ro.boot.other.locked
+0
+unlocked
+orange
+3
+
+Notawhoree@MacBook-Pro-Notawhoree oem_unlock_s23_test %
